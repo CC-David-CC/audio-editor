@@ -30,6 +30,18 @@ for old,new in [
 ]:
     if source.count(old)!=1:raise RuntimeError('Unexpected AudioMass inline action')
     source=source.replace(old,new)
+# Standalone AudioMass opens its own website and offline distribution from Help.
+# The hosted menu keeps the welcome tips and shows About inside the editor.
+help_start = source.index("name:'Help',")
+children = source.index('children:[', help_start) + len('children:[')
+end = source.index('\n\t\t\t\t]\n\t\t\t}', children)
+prior = source[children:end]
+if any(prior.count(label) != 1 for label in ("'Store Offline Version'", "'See Welcome Message'", "'SourceCode on Github'")):
+    raise RuntimeError('Unexpected AudioMass Help menu')
+source = source[:children] + """
+                    {name: 'About', action: function () { PKAudioEditor._deps.WebOSAbout(); }},
+                    {name: 'See Welcome Message', action: function () { PKAudioEditor._deps.Wlc(); }}
+""" + source[end:]
 ui.write_text(source)
 # Preserve the explicit Help → See Welcome Message action, but suppress the
 # delayed automatic welcome modal, which otherwise interrupts desktop actions.
@@ -37,6 +49,10 @@ welcome=root/'welcome.js'
 source=welcome.read_text()
 needle='\tPKAudioEditor._deps.Wlc ();\n\n}, 320);'
 if source.count(needle)!=1:raise RuntimeError('Unexpected AudioMass welcome startup')
+# The upstream source invitation and its spacer belong only to the standalone welcome.
+source, count = re.subn(r"^.*(?:var body_str2 =|body_str2 = 'Check out the codebase|^\s*body_str2\+).*\n", "", source, flags=re.MULTILINE)
+if count != 3:
+    raise RuntimeError('Unexpected AudioMass welcome source invitation')
 welcome.write_text(source.replace(needle,'\t// The desktop opens without an unsolicited welcome modal.\n\n}, 320);'))
 # AudioMass's original LoadSessionBuffer catches errors and returns success even
 # after modifying the current session. Expose a checked, rollback-capable entry

@@ -49,3 +49,22 @@ document.addEventListener('click', event=>{
  }
 });
 window.codiAudio=PKAudioEditor.init('app');
+
+PKAudioEditor._deps.WebOSAbout = function () {
+ const modal = new PKSimpleModal({
+  title: 'About Audio Editor',
+  body: '<p>Audio Editor uses AudioMass by Pantelis Kalogiros.</p>' +
+   '<p><a href="./LICENSE.txt" target="_blank" rel="noopener">MIT license</a> · ' +
+   '<a href="./THIRD_PARTY_NOTICES.md.txt" target="_blank" rel="noopener">Third-party notices</a></p>',
+  setup(dialog) {
+   PKAudioEditor.ui.InteractionHandler.checkAndSet('modal');
+   PKAudioEditor.ui.KeyHandler.addCallback('webosAbout', () => dialog.Destroy(), [27]);
+  },
+  ondestroy() {
+   PKAudioEditor.ui.InteractionHandler.on = false;
+   PKAudioEditor.ui.KeyHandler.removeCallback('webosAbout');
+  }
+ });
+ modal.Show();
+ modal.el.querySelector('.pk_modal_cancel').textContent = 'Close';
+};
