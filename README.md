@@ -1,5 +1,15 @@
 # Audio Editor
 
+## Saving as a guest
+
+Choose **File → Try 440 Hz tone** and **File → Save WAV as…**. Guests can reopen the WAV with **File → Open from temporary files**. Download a copy from Files before ending the session. Signed-in users can use **Open from My files** and save to their account. A window keeps the session it opened with. Reopen the editor after changing accounts.
+
+## Browser checks
+
+The WebOS candidate passed a guest workflow in Chromium at 1366 × 810 on NVIDIA RTX PRO 6000 and SwiftShader. The test kept unsaved changes after cancellation, saved and reopened a named tone, checked the downloaded WAV for a one-second 440 Hz signal, and restored the editor beside Files. Software rendering worked for this workflow. These checks do not cover microphone access, all effects, large multitrack projects or physical phones.
+
+## Integration
+
 The Audio Editor embeds the upstream AudioMass editor in a per-window frame.
 Use File → Open from My files and File → Save WAV for the account-scoped browser/server mirror. File → Save WAV as chooses a path; File → WAV save options provides the destination folder and precision controls. Saved audio can reopen from Files or the restored desktop layout. Import from a computer through Files first. The editor checks that the browser can decode a selected file before replacing the current track. Saving creates a separate WAV; existing files are version checked. Save options offers 16-bit PCM (the compatible default), 24-bit PCM, and 32-bit float. PCM clips samples outside −1 to 1; float retains finite values outside that range, though playback can clip. The browser processes audio as 32-bit float, so export cannot restore precision already lost in the source; PCM conversion does not apply dither. Conventional RIFF/WAVE input is decoded at its source sample rate when the browser supports it; if that rate is unsupported or the source rate cannot be determined (including compressed formats), the editor decodes at the browser audio rate and reports that the original rate may differ. Compressed inputs are exported as uncompressed WAV, and the original bit depth is not automatically retained. The embedded app's download actions are disabled. Close warns when supported edit operations have unsaved changes, when the microphone is active, or while its permission request is pending. Closing stops streams owned by that editor window; another editor window keeps its own streams. Stop recording and close its dialog before opening or saving a file. Audio decoding and effects
 run in the browser; audio is not sent to a separate editing service.
